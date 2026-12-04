@@ -26,10 +26,7 @@ others.
 
 To submit bug reports, feature requests, or other code-related issues
 including installation and usage questions, please create a [GitHub
-issue](https://github.com/NOAA-EMC/NCEPLIBS-g2c/issues). For general
-NCEPLIBS inquiries, contact [Ed
-Hartnett](mailto:edward.hartnett@noaa.gov) (secondary point of contact
-[Alex Richert](mailto:alexander.richert@noaa.gov)).
+issue](https://github.com/NOAA-EMC/NCEPLIBS-g2c/issues). For general NCEPLIBS inquiries, contact [Hang Lei](mailto:hang.lei@noaa.gov) or [Alex Richert](mailto:alexander.richert@noaa.gov). For issues and pull requests in other repositories (e.g., ufs-weather-model) requiring NCEPLIBS team attention, please tag '@NOAA-EMC/nceplibs'.
 
 ## Related NCEPLIBS Projects
 
@@ -45,8 +42,7 @@ Repository | Notes
 Wesley Ebisuzaki, Eric Engle, Stephen Gilbert, Harry Glahn, Edward
 Hartnett, Dusan Jovic, Boi Vuong, other NOAA scientists and engineers.
 
-Code Manager: [Hang Lei](mailto:hang.lei@noaa.gov), [Ed
-Hartnett](mailto:edward.hartnett@noaa.gov)
+Code Manager: [Hang Lei](mailto:hang.lei@noaa.gov)
 
 ## Prerequisites
 
