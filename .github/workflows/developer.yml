@@ -28,14 +28,14 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        config: ["asan", "code coverage", "memcheck", "docs", "format", "warning"]
+        config: ["asan", "code coverage", "memcheck", "format", "warning"]
 
     steps:
     - name: install-dependencies
       run: |
         apt-get update
         apt-get install -y gcc
-        apt-get install -y clang-format doxygen gcovr
+        apt-get install -y clang-format gcovr
         
     - name: load-env
       shell: bash
@@ -133,19 +133,6 @@ jobs:
         ctest --test-dir g2c/build
         ls -l g2c/build
         
-    - name: docs
-      if: matrix.config == 'docs'
-      run: |
-        set -x
-        cmake -S g2c -B g2c/build \
-          -DUSE_AEC=ON \
-          -DBUILD_G2C=ON \
-          -DENABLE_DOCS=On \
-          -DCMAKE_BUILD_TYPE=Debug \
-          -DCMAKE_C_FLAGS="-g"
-        cmake --build g2c/build --parallel 2 --verbose
-        ls -l g2c/build/docs/html
-        
     - name: format
       if: matrix.config == 'format'
       run: |
@@ -174,9 +161,3 @@ jobs:
         path: |
           *.html
           *.css
-    - uses: actions/upload-artifact@v4
-      if: matrix.config == 'docs'
-      with:
-        name: docs
-        path: |
-          g2c/build/docs/html

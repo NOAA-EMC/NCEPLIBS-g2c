@@ -1,4 +1,4 @@
-@mainpage
+# NCEPLIBS-g2c {#g2c-main}
 
 ## Introduction
 
@@ -133,13 +133,4 @@ Regularly-distributed Information in Binary Form" contains
 descriptions of each template and code table information. This
 document can be found at https://codes.wmo.int/grib2/_codeflag (PDF
 and MSWord formats are available).
-
-## Documentation for Previous Versions of NCEPLIBS-g2c
-
-* [NCEPLIBS-g2c Version 2.1.0](ver-2.1.0/index.html)
-* [NCEPLIBS-g2c Version 2.0.0](ver-2.0.0/index.html)
-* [NCEPLIBS-g2c Version 1.9.0](ver-1.9.0/index.html)
-* [NCEPLIBS-g2c Version 1.8.0](ver-1.8.0/index.html)
-* [NCEPLIBS-g2c Version 1.7.0](ver-1.7.0/index.html)
-* [NCEPLIBS-g2c Version 1.6.4](ver-1.6.4/index.html)
 
