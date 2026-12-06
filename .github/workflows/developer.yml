@@ -106,15 +106,25 @@ jobs:
           -DFTP_LARGE_TEST_FILES=OFF \
           -DTEST_FILE_DIR=/root/data \
           -DCMAKE_BUILD_TYPE=Debug \
-          -DCMAKE_C_FLAGS="-g"
+          -DCMAKE_C_FLAGS="-g --coverage"
         pwd
         cd g2c/build
         make VERBOSE=1
-        ctest --verbose --output-on-failure --rerun-failed
-        gcovr --root .. -v  --html-details --exclude tests --exclude CMakeFiles --print-summary -o test-coverage.html
+        ctest --verbose --output-on-failure --no-tests=error
+        gcovr --root .. -v  --html-details --exclude ../tests --exclude CMakeFiles --print-summary -o test-coverage.html
         pwd
         ls -l
         ls -l src
+        cd ..
+        gcovr --root . --xml-pretty --exclude tests --exclude build/CMakeFiles -o coverage.xml build
+
+    - name: Save coverage report
+      if: matrix.config == 'code coverage'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: coverage-report
+        path: g2c/coverage.xml
+        if-no-files-found: error
         
     - name: memcheck
       if: matrix.config == 'memcheck'
@@ -161,3 +171,10 @@ jobs:
         path: |
           *.html
           *.css
+
+  validate-coverage:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: developer
+    uses: NOAA-EMC/ci-validate-pr/.github/workflows/validate-coverage.yaml@develop
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
