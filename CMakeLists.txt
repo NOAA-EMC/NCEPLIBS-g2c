@@ -9,6 +9,13 @@ file(STRINGS "VERSION" pVersion)
 # Set up the project.
 project(g2c VERSION ${pVersion} LANGUAGES C)
 
+if(CMAKE_C_COMPILER_ID STREQUAL "NVHPC")
+  message(WARNING "NVHPC compiler support is experimental and is not officially supported.")
+endif()
+if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
+  message(WARNING "Clang compiler support is experimental and is not officially supported.")
+endif()
+
 # Provide install directories according to GNU standards.
 include(GNUInstallDirs)
 
@@ -115,6 +122,10 @@ elseif(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
   set(CMAKE_C_FLAGS "-g ${CMAKE_C_FLAGS}")
   set(CMAKE_C_FLAGS_RELEASE "-O3")
   set(CMAKE_C_FLAGS_DEBUG "-O0 -ggdb -Wall")
+elseif(CMAKE_C_COMPILER_ID MATCHES "^(NVHPC)$")
+  set(CMAKE_C_FLAGS "-g ${CMAKE_C_FLAGS}")
+  set(CMAKE_C_FLAGS_RELEASE "-O3")
+  set(CMAKE_C_FLAGS_DEBUG "-O0")
 endif()
 
 # Set this to better handle files > 2 GB.
