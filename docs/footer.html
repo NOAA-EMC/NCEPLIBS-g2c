@@ -1,0 +1,30 @@
+<!-- start footer part -->
+<!--BEGIN GENERATE_TREEVIEW-->
+<div id="nav-path" class="navpath">
+  <ul>
+    $navpath
+    <li class="footer">$generatedby <a href="https://www.doxygen.org/index.html"><img class="footer" src="$relpath^doxygen.svg" width="104" height="31" alt="doxygen"/></a> $doxygenversion </li>
+  </ul>
+</div>
+<!--END GENERATE_TREEVIEW-->
+<!--BEGIN !GENERATE_TREEVIEW-->
+<hr class="footer"/><address class="footer"><small>
+$generatedby&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="$relpath^doxygen.svg" width="104" height="31" alt="doxygen"/></a> $doxygenversion
+</small></address>
+<!--END !GENERATE_TREEVIEW-->
+<script src="$relpath^pagefind/pagefind-ui.js"></script>
+<script>
+  const root = new URL("$relpath^./", document.baseURI);
+  const stylesheet = document.createElement("link");
+  stylesheet.rel = "stylesheet";
+  stylesheet.href = new URL("pagefind/pagefind-ui.css", root);
+  document.head.appendChild(stylesheet);
+  const search = document.createElement("div");
+  search.id = "pagefind-search";
+  search.style.margin = "0.5rem 1rem";
+  search.style.maxWidth = "32rem";
+  document.getElementById("top").appendChild(search);
+  new PagefindUI({ element: "#pagefind-search", baseUrl: root.pathname, showSubResults: true });
+</script>
+</body>
+</html>

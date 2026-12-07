@@ -28,14 +28,14 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        config: ["asan", "code coverage", "memcheck", "docs", "format", "warning"]
+        config: ["asan", "code coverage", "memcheck", "format", "warning"]
 
     steps:
     - name: install-dependencies
       run: |
         apt-get update
         apt-get install -y gcc
-        apt-get install -y clang-format doxygen gcovr
+        apt-get install -y clang-format gcovr
         
     - name: load-env
       shell: bash
@@ -106,15 +106,25 @@ jobs:
           -DFTP_LARGE_TEST_FILES=OFF \
           -DTEST_FILE_DIR=/root/data \
           -DCMAKE_BUILD_TYPE=Debug \
-          -DCMAKE_C_FLAGS="-g"
+          -DCMAKE_C_FLAGS="-g --coverage"
         pwd
         cd g2c/build
         make VERBOSE=1
-        ctest --verbose --output-on-failure --rerun-failed
-        gcovr --root .. -v  --html-details --exclude tests --exclude CMakeFiles --print-summary -o test-coverage.html
+        ctest --verbose --output-on-failure --no-tests=error
+        gcovr --root .. -v  --html-details --exclude ../tests --exclude CMakeFiles --print-summary -o test-coverage.html
         pwd
         ls -l
         ls -l src
+        cd ..
+        gcovr --root . --xml-pretty --exclude tests --exclude build/CMakeFiles -o coverage.xml build
+
+    - name: Save coverage report
+      if: matrix.config == 'code coverage'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: coverage-report
+        path: g2c/coverage.xml
+        if-no-files-found: error
         
     - name: memcheck
       if: matrix.config == 'memcheck'
@@ -132,19 +142,6 @@ jobs:
         cmake --build g2c/build --parallel 2 --verbose
         ctest --test-dir g2c/build
         ls -l g2c/build
-        
-    - name: docs
-      if: matrix.config == 'docs'
-      run: |
-        set -x
-        cmake -S g2c -B g2c/build \
-          -DUSE_AEC=ON \
-          -DBUILD_G2C=ON \
-          -DENABLE_DOCS=On \
-          -DCMAKE_BUILD_TYPE=Debug \
-          -DCMAKE_C_FLAGS="-g"
-        cmake --build g2c/build --parallel 2 --verbose
-        ls -l g2c/build/docs/html
         
     - name: format
       if: matrix.config == 'format'
@@ -174,9 +171,10 @@ jobs:
         path: |
           *.html
           *.css
-    - uses: actions/upload-artifact@v4
-      if: matrix.config == 'docs'
-      with:
-        name: docs
-        path: |
-          g2c/build/docs/html
+
+  validate-coverage:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: developer
+    uses: NOAA-EMC/ci-validate-pr/.github/workflows/validate-coverage.yaml@develop
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

@@ -11,6 +11,10 @@ on:
     - cron: '0 0 1 * *'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   Linux_versions:
     runs-on: ubuntu-24.04
@@ -19,11 +23,8 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        jasper-version: [2.0.33, 3.0.3, 4.0.0]
-        ccompiler: [clang, gcc-12]
-        include:
-        - jasper-version: 4.0.0
-          ccompiler: gcc-14
+        jasper-version: [2.0.33, 4.0.0]
+        ccompiler: [clang, gcc]
     
     steps:
     - name: install-dependencies

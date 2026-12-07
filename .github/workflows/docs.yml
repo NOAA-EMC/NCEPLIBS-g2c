@@ -1,0 +1,21 @@
+name: docs
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: docs-${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'release' || github.ref == 'refs/heads/develop') && 'publish' || github.ref }}
+  queue: max
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  docs:
+    uses: NOAA-EMC/ci-publish-doxygen/.github/workflows/docs.yml@main

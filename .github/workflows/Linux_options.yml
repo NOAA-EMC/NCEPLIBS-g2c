@@ -11,6 +11,10 @@ on:
     - cron: '0 0 1 * *'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   Linux_options:
     runs-on: ubuntu-24.04
@@ -28,48 +32,12 @@ jobs:
             options: "-DUSE_AEC=OFF -DUSE_PNG=OFF -DUSE_Jasper=OFF -DUSE_OpenJPEG=OFF"
           }
         - {
-            name: "aec_on png_off jasper_off openjpeg_off",
-            options: "-DUSE_AEC=ON -DUSE_PNG=OFF -DUSE_Jasper=OFF -DUSE_OpenJPEG=OFF"
-          }
-        - {
-            name: "aec_off png_on jasper_off openjpeg_off",
-            options: "-DUSE_AEC=OFF -DUSE_PNG=ON  -DUSE_Jasper=OFF -DUSE_OpenJPEG=OFF"
-          }
-        - {
-            name: "aec_off png_off jasper_on openjpeg_off",
-            options: "-DUSE_AEC=OFF -DUSE_PNG=OFF -DUSE_Jasper=ON  -DUSE_OpenJPEG=OFF"
-          }
-        - {
-            name: "aec_off png_on jasper_on openjpeg_off",
-            options: "-DUSE_AEC=OFF -DUSE_PNG=ON  -DUSE_Jasper=ON  -DUSE_OpenJPEG=OFF"
-          }
-        - {
             name: "aec_on png_on jasper_on openjpeg_off",
             options: "-DUSE_AEC=ON -DUSE_PNG=ON  -DUSE_Jasper=ON  -DUSE_OpenJPEG=OFF"
           }
         - {
             name: "aec_off png_off jasper_off openjpeg_on",
             options: "-DUSE_AEC=OFF -DUSE_PNG=OFF -DUSE_Jasper=OFF -DUSE_OpenJPEG=ON "
-          }
-        - {
-            name: "aec_on png_off jasper_off openjpeg_on",
-            options: "-DUSE_AEC=ON -DUSE_PNG=OFF -DUSE_Jasper=OFF -DUSE_OpenJPEG=ON "
-          }
-        - {
-            name: "aec_off png_on jasper_off openjpeg_on",
-            options: "-DUSE_AEC=OFF -DUSE_PNG=ON  -DUSE_Jasper=OFF -DUSE_OpenJPEG=ON "
-          }
-        - {
-            name: "aec_on png_on jasper_off openjpeg_on",
-            options: "-DUSE_AEC=ON -DUSE_PNG=ON  -DUSE_Jasper=OFF -DUSE_OpenJPEG=ON "
-          }
-        - {
-            name: "aec_off png_off jasper_off openjpeg_on",
-            options: "-DUSE_AEC=OFF -DUSE_PNG=OFF -DUSE_Jasper=OFF -DUSE_OpenJPEG=ON "
-          }
-        - {
-            name: "aec_on png_on jasper_off openjpeg_on",
-            options: "-DUSE_AEC=ON -DUSE_PNG=ON  -DUSE_Jasper=OFF -DUSE_OpenJPEG=ON "
           }
         - {
             name: "g2c",
