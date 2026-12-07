@@ -9,4 +9,4 @@ permissions:
 
 jobs:
   validate-pull-request:
-    uses: NOAA-EMC/ci-validate-pr/.github/workflows/validate-genai-disclosure.yaml@develop
+    uses: NOAA-EMC/ci-validate-pr/.github/workflows/validate-genai-disclosure.yaml@fa94dd4f8c8e8d2da977b7cdeddf84e250df978a
