@@ -4,6 +4,7 @@
  * @author Eric Engle @date 2023-10-16
  */
 #include "grib2_int.h"
+#include <libaec.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -77,9 +78,10 @@ aecunpack_int(unsigned char *cpack, g2int len, g2int *idrstmpl, g2int ndpts,
         }
 
         /* Determine the number of bytes needed for each value, then allocate the
-         * buffer for the decoded AEC stream. */
+         * buffer for the decoded AEC stream. libaec stores 17 to 24 bit
+         * samples in 4 bytes, or in 3 bytes if AEC_DATA_3BYTE is set. */
         nbytes = (nbits + 7) / 8;
-        if (nbytes == 3)
+        if (nbytes == 3 && !(ccsds_flags & AEC_DATA_3BYTE))
             nbytes = 4;
         ctemplen = nbytes * ndpts;
         if ((ctemp = (unsigned char *)malloc(ctemplen)) == NULL)

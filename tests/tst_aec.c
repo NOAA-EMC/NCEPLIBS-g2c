@@ -17,6 +17,14 @@
  * Here we use the value so we don't have to include libaec.h. */
 #define CCSDS_FLAGS 13
 
+/* AEC_DATA_3BYTE | AEC_DATA_PREPROCESS | AEC_DATA_MSB, the flags
+ * ecCodes writes by default, and the same without AEC_DATA_3BYTE. */
+#define CCSDS_FLAGS_3BYTE 14
+#define CCSDS_FLAGS_4BYTE 12
+
+/* Number of values in the 17 to 24 bit test. */
+#define NDPTS_24BIT 64
+
 int
 main()
 {
@@ -192,6 +200,80 @@ main()
             if (cout[i] != data[i])
                 return G2C_ERROR;
     }
+    printf("ok!\n");
+    printf("Testing aecunpack()/g2c_aecunpackd() with 17 and 24 bit data...");
+    {
+        /* libaec stores 17 to 24 bit samples in 4 bytes, or in 3
+         * bytes when AEC_DATA_3BYTE is set. ecCodes sets that flag
+         * by default, so GRIB2 messages it writes with more than 16
+         * bits per value rely on the decoder honoring it. See
+         * https://github.com/NOAA-EMC/NCEPLIBS-g2c/issues/617. */
+        int flags_list[2] = {CCSDS_FLAGS_3BYTE, CCSDS_FLAGS_4BYTE};
+        int nbits_list[2] = {17, 24};
+        int f, n;
+
+        for (f = 0; f < 2; f++)
+        {
+            for (n = 0; n < 2; n++)
+            {
+                int flags = flags_list[f];
+                int nbits = nbits_list[n];
+                int nbytes = (flags == CCSDS_FLAGS_3BYTE) ? 3 : 4;
+                g2int maxval = (1L << nbits) - 1;
+                unsigned char data[NDPTS_24BIT * 4];
+                unsigned char aecbuf[NDPTS_24BIT * 4 + 64];
+                int aeclen = sizeof(aecbuf);
+                g2int ival[NDPTS_24BIT];
+                float ffld[NDPTS_24BIT];
+                double dfld[NDPTS_24BIT];
+                g2int idrstmpl[8] = {0, 0, 0, 0, 0, 0, 32, 128};
+                int idrstmpl4[8];
+                int i, b, ret;
+
+                /* Make values that use all nbits, and store each one
+                 * big-endian in nbytes, as libaec expects with
+                 * AEC_DATA_MSB. */
+                for (i = 0; i < NDPTS_24BIT; i++)
+                {
+                    ival[i] = (i == NDPTS_24BIT - 1) ? maxval : ((g2int)i * 262147) & maxval;
+                    for (b = 0; b < nbytes; b++)
+                        data[nbytes * i + b] = (ival[i] >> (8 * (nbytes - 1 - b))) & 0xff;
+                }
+
+                /* AEC encode the samples. */
+                ret = g2c_enc_aec(data, nbytes * NDPTS_24BIT, nbits, flags, 32, 128,
+                                  aecbuf, &aeclen);
+                if (ret <= 0)
+                    return G2C_ERROR;
+                aeclen = ret;
+
+                /* With a reference value of 0 and binary and decimal
+                 * scale factors of 0, the unpacked values equal the
+                 * original integers. */
+                idrstmpl[3] = nbits;
+                idrstmpl[5] = flags;
+
+                /* Unpack with the original API into floats. */
+                ret = aecunpack(aecbuf, aeclen, idrstmpl, NDPTS_24BIT, ffld);
+                if (ret)
+                    return G2C_ERROR;
+                for (i = 0; i < NDPTS_24BIT; i++)
+                    if (ffld[i] != (float)ival[i])
+                        return G2C_ERROR;
+
+                /* Unpack with the g2c_ API into doubles. */
+                for (i = 0; i < 8; i++)
+                    idrstmpl4[i] = (int)idrstmpl[i];
+                ret = g2c_aecunpackd(aecbuf, aeclen, idrstmpl4, NDPTS_24BIT, dfld);
+                if (ret)
+                    return G2C_ERROR;
+                for (i = 0; i < NDPTS_24BIT; i++)
+                    if (dfld[i] != (double)ival[i])
+                        return G2C_ERROR;
+            }
+        }
+    }
+    printf("ok!\n");
     printf("SUCCESS!\n");
     return 0;
 }
